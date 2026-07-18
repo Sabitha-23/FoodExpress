@@ -1,0 +1,64 @@
+:root {
+    --brand-orange: #ff6b35;
+    --brand-dark: #2b2118;
+    --brand-cream: #fff8f2;
+}
+
+body {
+    background-color: var(--brand-cream);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    color: var(--brand-orange) !important;
+}
+
+.btn-brand {
+    background-color: var(--brand-orange);
+    border-color: var(--brand-orange);
+    color: #fff;
+}
+
+.btn-brand:hover {
+    background-color: #e2551f;
+    border-color: #e2551f;
+    color: #fff;
+}
+
+.restaurant-card, .menu-card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    transition: transform 0.15s ease-in-out;
+}
+
+.restaurant-card:hover, .menu-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+}
+
+.badge-status {
+    font-size: 0.85rem;
+    padding: 0.4em 0.7em;
+}
+
+.status-PLACED { background-color: #6c757d; }
+.status-CONFIRMED { background-color: #0d6efd; }
+.status-PREPARING { background-color: #fd7e14; }
+.status-OUT_FOR_DELIVERY { background-color: #6f42c1; }
+.status-DELIVERED { background-color: #198754; }
+.status-CANCELLED { background-color: #dc3545; }
+
+.cart-item {
+    border-bottom: 1px solid #eee;
+    padding: 0.75rem 0;
+}
+
+.hero-banner {
+    background: linear-gradient(135deg, var(--brand-orange), #ffa15c);
+    color: #fff;
+    border-radius: 16px;
+    padding: 3rem 2rem;
+    margin-bottom: 2rem;
+}

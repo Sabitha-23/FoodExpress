@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout - FoodExpress</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">🍔 FoodExpress</a>
+    <div id="navAuthArea" class="d-flex align-items-center ms-auto"></div>
+  </div>
+</nav>
+
+<div class="container mt-4" style="max-width: 600px;">
+  <h3 class="mb-4">Checkout</h3>
+  <div id="errorBox" class="alert alert-danger d-none"></div>
+  <div id="successBox" class="alert alert-success d-none"></div>
+
+  <div id="checkoutForm">
+    <div class="card p-3 mb-3">
+      <h6>Order Summary</h6>
+      <div id="orderSummary"></div>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Delivery Address</label>
+      <textarea id="deliveryAddress" class="form-control" rows="2"></textarea>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Payment Method</label>
+      <select id="paymentMethod" class="form-select">
+        <option value="CARD">Credit / Debit Card</option>
+        <option value="UPI">UPI</option>
+        <option value="WALLET">Wallet</option>
+        <option value="COD">Cash on Delivery</option>
+      </select>
+    </div>
+
+    <button class="btn btn-brand w-100" onclick="placeOrderAndPay()" id="payBtn">Place Order & Pay</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/cart.js"></script>
+<script>
+requireAuth("CUSTOMER");
+const user = getUser();
+const cart = getCart();
+
+if (!cart || cart.items.length === 0) {
+    window.location.href = "cart.html";
+}
+
+document.getElementById("deliveryAddress").value = user?.address || "";
+
+function renderSummary() {
+    document.getElementById("orderSummary").innerHTML = cart.items.map(i => `
+        <div class="d-flex justify-content-between">
+          <span>${i.name} x ${i.quantity}</span>
+          <span>${formatCurrency(i.price * i.quantity)}</span>
+        </div>
+    `).join("") + `
+        <hr>
+        <div class="d-flex justify-content-between fw-bold">
+          <span>Total</span>
+          <span>${formatCurrency(cartTotal())}</span>
+        </div>
+    `;
+}
+
+async function placeOrderAndPay() {
+    const payBtn = document.getElementById("payBtn");
+    payBtn.disabled = true;
+    payBtn.textContent = "Processing...";
+
+    try {
+        const orderPayload = {
+            restaurantId: cart.restaurantId,
+            deliveryAddress: document.getElementById("deliveryAddress").value.trim(),
+            items: cart.items.map(i => ({ menuItemId: i.menuItemId, quantity: i.quantity }))
+        };
+
+        const order = await apiRequest("/orders", "POST", orderPayload);
+
+        const paymentMethod = document.getElementById("paymentMethod").value;
+        await apiRequest(`/payments/${order.id}`, "POST", { paymentMethod });
+
+        clearCart();
+        document.getElementById("checkoutForm").classList.add("d-none");
+        const successBox = document.getElementById("successBox");
+        successBox.classList.remove("d-none");
+        successBox.innerHTML = `Payment successful! Your order #${order.id} has been placed.
+            <a href="orders.html" class="alert-link">Track your order</a>`;
+    } catch (err) {
+        showError("errorBox", err.message);
+        payBtn.disabled = false;
+        payBtn.textContent = "Place Order & Pay";
+    }
+}
+
+renderSummary();
+</script>
+</body>
+</html>

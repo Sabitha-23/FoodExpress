@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Cart - FoodExpress</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">🍔 FoodExpress</a>
+    <div id="navAuthArea" class="d-flex align-items-center ms-auto"></div>
+  </div>
+</nav>
+
+<div class="container mt-4" style="max-width: 700px;">
+  <h3 class="mb-4">Your Cart</h3>
+  <div id="cartContent"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/cart.js"></script>
+<script>
+function renderCart() {
+    const cart = getCart();
+    const contentEl = document.getElementById("cartContent");
+
+    if (!cart || cart.items.length === 0) {
+        contentEl.innerHTML = `
+            <p class="text-muted">Your cart is empty.</p>
+            <a href="index.html" class="btn btn-brand">Browse Restaurants</a>
+        `;
+        return;
+    }
+
+    const itemsHtml = cart.items.map(item => `
+        <div class="cart-item d-flex justify-content-between align-items-center">
+          <div>
+            <strong>${item.name}</strong><br>
+            <small class="text-muted">${formatCurrency(item.price)} each</small>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <button class="btn btn-sm btn-outline-secondary" onclick="changeQty(${item.menuItemId}, -1)">-</button>
+            <span>${item.quantity}</span>
+            <button class="btn btn-sm btn-outline-secondary" onclick="changeQty(${item.menuItemId}, 1)">+</button>
+            <span class="ms-3" style="width:70px; text-align:right;">${formatCurrency(item.price * item.quantity)}</span>
+          </div>
+        </div>
+    `).join("");
+
+    contentEl.innerHTML = `
+        <p class="text-muted">Ordering from <strong>${cart.restaurantName}</strong></p>
+        ${itemsHtml}
+        <div class="d-flex justify-content-between align-items-center mt-4">
+          <h5>Total</h5>
+          <h5>${formatCurrency(cartTotal())}</h5>
+        </div>
+        <button class="btn btn-brand w-100 mt-3" onclick="goToCheckout()">Proceed to Checkout</button>
+    `;
+}
+
+function changeQty(menuItemId, delta) {
+    updateItemQuantity(menuItemId, delta);
+    renderCart();
+}
+
+function goToCheckout() {
+    const user = getUser();
+    if (!user) {
+        window.location.href = "login.html";
+        return;
+    }
+    if (user.role !== "CUSTOMER") {
+        alert("Only customer accounts can place orders.");
+        return;
+    }
+    window.location.href = "checkout.html";
+}
+
+renderCart();
+</script>
+</body>
+</html>
